@@ -1,6 +1,6 @@
 {
   "name": "simple-ascii-chart-cli",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Plot ASCII charts in the terminal from the command line: pass data as arguments or pipe it from stdin, with live streaming charts. CLI for simple-ascii-chart.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
