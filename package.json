@@ -1,7 +1,7 @@
 {
   "name": "simple-ascii-chart-cli",
   "version": "4.0.0",
-  "description": "Simple ascii chart generator CLI",
+  "description": "Plot ASCII charts in the terminal from the command line: pass data as arguments or pipe it from stdin, with live streaming charts. CLI for simple-ascii-chart.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
@@ -39,12 +39,24 @@
   },
   "keywords": [
     "ascii",
-    "js",
-    "ts",
+    "ascii-chart",
+    "chart",
+    "plot",
     "cli",
-    "chart"
+    "command-line",
+    "terminal",
+    "terminal-chart",
+    "console",
+    "text-chart",
+    "stdin",
+    "stream",
+    "live-chart",
+    "sparkline",
+    "nodejs",
+    "simple-ascii-chart"
   ],
-  "author": "gtktsc",
+  "author": "Bartosz Gryta (https://gtktsc.com)",
+  "funding": "https://buymeacoffee.com/gtktsc",
   "license": "MIT",
   "engines": {
     "node": ">=22"
@@ -56,7 +68,7 @@
   "bugs": {
     "url": "https://github.com/gtktsc/simple-ascii-chart-cli/issues"
   },
-  "homepage": "https://github.com/gtktsc/simple-ascii-chart-cli#readme",
+  "homepage": "https://simple-ascii-chart.gtktsc.com",
   "files": [
     "dist/**/*"
   ],
