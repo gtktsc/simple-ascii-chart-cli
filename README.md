@@ -6,9 +6,9 @@
 ![npm package minimized gzipped size (select exports)](https://img.shields.io/bundlejs/size/simple-ascii-chart-cli)
 ![Codecov](https://img.shields.io/codecov/c/github/gtktsc/simple-ascii-chart-cli)
 
-**Simple ASCII Chart** is a TypeScript package for generating ASCII charts in your terminal. It supports multi-dimensional input data, multi-series, custom colors, and formatters to make your data visualization customizable and visually engaging.
+**simple-ascii-chart-cli** plots ASCII charts in your terminal from the command line: pass data as an argument, pipe it from stdin, or stream live values. It is the CLI for the [simple-ascii-chart](https://www.npmjs.com/package/simple-ascii-chart) library and supports multi-series data, custom colors, and formatters.
 
-[Interactive Demo](https://simple-ascii-chart.vercel.app/)
+[Documentation](https://simple-ascii-chart.gtktsc.com/documentation) · [Playground](https://simple-ascii-chart.gtktsc.com/playground)
 
 With color for multiple lines:
 
@@ -49,20 +49,20 @@ console.log(graph);
 
 ## Playground
 
-Try the interactive [playground](https://simple-ascii-chart.vercel.app/) to create and customize graphs online.
+Try the interactive [playground](https://simple-ascii-chart.gtktsc.com/) to create and customize graphs online.
 
 ## API Endpoint
 
 Generate charts programmatically by sending a POST request to the API endpoint with your input data:
 
 ```bash
-curl -d input='[[1,2],[2,3],[3,4]]' -G https://simple-ascii-chart.vercel.app/api
+curl -d input='[[1,2],[2,3],[3,4]]' -G https://simple-ascii-chart.gtktsc.com/api
 ```
 
 Or as a URL parameter:
 
 ```bash
-https://simple-ascii-chart.vercel.app/api?input=[[1,2],[2,3],[3,4]]&settings={"width":50}
+https://simple-ascii-chart.gtktsc.com/api?input=[[1,2],[2,3],[3,4]]&settings={"width":50}
 ```
 
 ## CLI Usage
@@ -340,7 +340,13 @@ npm run snapshots:generate
 npm test -- --runInBand
 ```
 
-For any questions or additional details, see the [documentation](https://simple-ascii-chart.vercel.app/).
+For any questions or additional details, see the [documentation](https://simple-ascii-chart.gtktsc.com/).
+
+## Related projects
+
+- [simple-ascii-chart](https://simple-ascii-chart.gtktsc.com): the library behind this CLI, for JavaScript and TypeScript.
+- [run-chart](https://run-chart.gtktsc.com): measures the CPU and memory of a command and prints terminal charts.
+- [simple-csv-tools](https://simple-csv-tools.gtktsc.com): csvkit-style CSV command-line tools and a typed API for Node.js.
 
 ## Contributing
 
