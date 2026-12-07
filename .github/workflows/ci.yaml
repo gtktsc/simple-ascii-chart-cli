@@ -21,7 +21,6 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: yarn
-          registry-url: https://registry.npmjs.org
       - name: Configure Yarn registry and network timeout
         run: |
           yarn config set registry https://registry.npmjs.org
