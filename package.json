@@ -20,22 +20,22 @@
     "prepare": "npm run lint && npm run build && npm test"
   },
   "devDependencies": {
-    "@eslint/compat": "^2.1.0",
+    "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22.15.17",
-    "@typescript-eslint/eslint-plugin": "^8.32.1",
-    "@typescript-eslint/parser": "^8.32.1",
-    "eslint": "^10.1.0",
-    "eslint-config-prettier": "^10.1.5",
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
     "eslint-plugin-import": "^2.31.0",
-    "eslint-plugin-jsdoc": "^62.9.0",
-    "globals": "^16.5.0",
-    "jest": "^30.3.0",
-    "prettier": "^3.5.3",
-    "ts-jest": "^29.3.2",
-    "tsc-watch": "^6.2.1",
-    "typescript": "^5.8.3"
+    "eslint-plugin-jsdoc": "^65.7.3",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.2",
+    "ts-jest": "^29.4.15",
+    "tsc-watch": "^7.2.1",
+    "typescript": "^6.0.3"
   },
   "keywords": [
     "ascii",
@@ -74,10 +74,10 @@
   ],
   "dependencies": {
     "simple-ascii-chart": "^6.0.0",
-    "yargs": "^17.7.2"
+    "yargs": "^17.7.3"
   },
   "resolutions": {
-    "@babel/core": "^7.29.7",
-    "js-yaml": "^4.3.0"
+    "@babel/core": "^7.29.17",
+    "js-yaml": "^4.3.3"
   }
 }
