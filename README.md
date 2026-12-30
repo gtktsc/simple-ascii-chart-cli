@@ -51,20 +51,6 @@ console.log(graph);
 
 Try the interactive [playground](https://simple-ascii-chart.gtktsc.com/) to create and customize graphs online.
 
-## API Endpoint
-
-Generate charts programmatically by sending a POST request to the API endpoint with your input data:
-
-```bash
-curl -d input='[[1,2],[2,3],[3,4]]' -G https://simple-ascii-chart.gtktsc.com/api
-```
-
-Or as a URL parameter:
-
-```bash
-https://simple-ascii-chart.gtktsc.com/api?input=[[1,2],[2,3],[3,4]]&settings={"width":50}
-```
-
 ## CLI Usage
 
 Run the CLI by passing your data and desired options:
