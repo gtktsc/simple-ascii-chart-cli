@@ -18,6 +18,9 @@ import {
 
 import type { CliArguments } from './types';
 
+/** Keys of the parsed arguments object that do not come from options. */
+const NON_OPTION_KEYS: ReadonlySet<string> = new Set(['_', '$0', '--']);
+
 const isPositiveNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
 
@@ -306,12 +309,52 @@ const parser = yargs
     default: false,
     description: 'Print verbose errors',
   })
-  .check((argumentsInput) => validateArguments(argumentsInput as CliArguments));
+  .check((argumentsInput) => validateArguments(argumentsInput as CliArguments))
+  .showHelpOnFail(false);
+
+/**
+ * Lists options from the command line that the yargs contract does not declare.
+ * An option counts as declared when yargs resolves it to a declared name or alias,
+ * which covers short aliases, camelCase and kebab-case forms, and --no- negation.
+ *
+ * @returns {string[]} Unknown options, written as flags.
+ */
+const findUnknownOptions = (): string[] => {
+  const { parsed } = parser;
+  if (!parsed) return [];
+
+  // getOptions() is a public yargs method that @types/yargs does not declare.
+  const { key: declaredOptions } = (
+    parser as unknown as { getOptions: () => { key: Record<string, unknown> } }
+  ).getOptions();
+  const { argv, aliases } = parsed;
+  const isDeclared = (key: string): boolean =>
+    [key, ...(aliases[key] ?? [])].some((name) => Object.hasOwn(declaredOptions, name));
+  const unknownKeys: string[] = [];
+
+  Object.keys(argv).forEach((key) => {
+    // yargs also stores an unknown kebab-case option under its camelCase name.
+    const isExpansion = unknownKeys.some((unknownKey) => aliases[unknownKey]?.includes(key));
+    if (!NON_OPTION_KEYS.has(key) && !isDeclared(key) && !isExpansion) {
+      unknownKeys.push(key);
+    }
+  });
+
+  return unknownKeys.map((key) => (key.length === 1 ? `-${key}` : `--${key}`));
+};
 
 /**
  * Parses process arguments using the configured yargs contract.
+ * Unknown options are reported on stderr and otherwise ignored.
  *
  * @returns {CliArguments | Promise<CliArguments>} Parsed CLI arguments.
  */
-export const parseCliArguments = (): CliArguments | Promise<CliArguments> =>
-  parser.argv as CliArguments | Promise<CliArguments>;
+export const parseCliArguments = (): CliArguments | Promise<CliArguments> => {
+  const argumentsInput = parser.argv as CliArguments | Promise<CliArguments>;
+
+  findUnknownOptions().forEach((option) => {
+    process.stderr.write(`Warning: Ignoring unknown option ${option}\n`);
+  });
+
+  return argumentsInput;
+};

@@ -189,13 +189,15 @@ Input formats accepted by `--stream`:
 macOS one-liner (`top`-based):
 
 ```bash
-while true; do top -l 1 | awk -F'[, %]+' '/^CPU usage:/ {print $3+$6}'; sleep 1; done | simple-ascii-chart --stream --window 60 --height 10 --yRange 0 100 --title "CPU usage %"
+while true; do top -l 1 | awk -F'[, %]+' '/^CPU usage:/ {print $3+$5}'; sleep 1; done | simple-ascii-chart --stream --window 60 --height 10 --yRange 0 100 --title "CPU usage %"
 ```
 
-Linux one-liner (`vmstat`-based):
+Linux loop (`vmstat`-based):
 
 ```bash
-vmstat 1 | awk 'NR>2 {print 100-$15}' | simple-ascii-chart --stream --window 60 --height 10 --yRange 0 100 --title "CPU usage %"
+while true; do
+  vmstat 1 2 | tail -1 | awk '{print 100-$15}'
+done | simple-ascii-chart --stream --window 60 --height 10 --yRange 0 100 --title "CPU usage %"
 ```
 
 ## Live Network Bandwidth Chart
