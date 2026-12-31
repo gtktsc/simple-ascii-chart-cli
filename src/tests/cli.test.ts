@@ -525,6 +525,162 @@ describe('plotter script', () => {
     expect(invalidWidth.stderr).toContain('width must be a positive number');
   });
 
+  it('prints only the error line when argument validation fails', async () => {
+    const invalidHeight = await runCli(['--input', '[[1,1],[2,2]]', '--height', '0']);
+    expect(invalidHeight.code).toBe(1);
+    expect(invalidHeight.stdout).toBe('');
+    expect(invalidHeight.stderr).toBe('height must be a positive number\n');
+
+    const invalidWidth = await runCli(['--input', '[[1,1],[2,2]]', '--width', 'abc']);
+    expect(invalidWidth.code).toBe(1);
+    expect(invalidWidth.stdout).toBe('');
+    expect(invalidWidth.stderr).toBe('width must be a positive number or auto\n');
+
+    const invalidMode = await runCli(['--input', '[[1,1],[2,2]]', '--mode', 'banana']);
+    expect(invalidMode.code).toBe(1);
+    expect(invalidMode.stdout).toBe('');
+    expect(invalidMode.stderr).not.toContain('Options:');
+    expect(invalidMode.stderr).not.toContain('--input');
+  });
+
+  it('still prints the full help for --help', async () => {
+    const output = await runCli(['--help']);
+
+    expect(output.code).toBe(0);
+    expect(output.stderr).toBe('');
+    expect(output.stdout).toContain('simple-ascii-chart [options]');
+    expect(output.stdout).toContain('Options:');
+    expect(output.stdout).toContain('--height');
+  });
+
+  it('warns about unknown options and renders the same chart', async () => {
+    const input = '[[1,1],[2,2],[3,3]]';
+    const expected = await runCli(['--input', input]);
+    expect(expected.code).toBe(0);
+    expect(expected.stderr).toBe('');
+
+    const mistyped = await runCli(['--input', input, '--heigth', '10']);
+    expect(mistyped.code).toBe(0);
+    expect(mistyped.stdout).toBe(expected.stdout);
+    expect(mistyped.stderr).toBe('Warning: Ignoring unknown option --heigth\n');
+
+    const several = await runCli([
+      '--input',
+      input,
+      '--heigth=10',
+      '--hide-x-axs',
+      '--no-fil-area',
+      '--yrange',
+      '0',
+      '-z',
+    ]);
+    expect(several.code).toBe(0);
+    expect(several.stdout).toBe(expected.stdout);
+    expect(several.stderr).toBe(
+      [
+        'Warning: Ignoring unknown option --heigth',
+        'Warning: Ignoring unknown option --hide-x-axs',
+        'Warning: Ignoring unknown option --fil-area',
+        'Warning: Ignoring unknown option --yrange',
+        'Warning: Ignoring unknown option -z',
+        '',
+      ].join('\n'),
+    );
+  });
+
+  it('reports unknown options before a runtime error', async () => {
+    const output = await runCli(['--inptu', '[[1,1],[2,2]]']);
+
+    expect(output.code).toBe(1);
+    expect(output.stderr).toMatch(
+      /^Warning: Ignoring unknown option --inptu\n(Stdin is empty|Missing input)/,
+    );
+  });
+
+  it('does not warn about declared options in any accepted spelling', async () => {
+    const input = '[[1,1],[2,2],[3,3]]';
+    const inputFile = path.join(tempDir, 'spellings.csv');
+    await fs.writeFile(inputFile, 'x,y\n1,1\n2,2\n3,3\n', 'utf8');
+    const toArgs = (commandLine: string): string[] =>
+      commandLine.split(' ').map((argument) => (argument === '<file>' ? inputFile : argument));
+
+    const staticCases = [
+      // Short aliases.
+      [`-i ${input} -h 6 -w 20 -t Title -c ansiRed -o {}`],
+      // camelCase names.
+      [
+        `--input ${input} --xLabel x --yLabel y --yRange 0 5 --axisCenter 1 1 --showTickLabel`,
+        '--hideXAxis --hideYAxis --hideXAxisTicks --hideYAxisTicks --fillArea --debugMode false',
+        '--titleColor ansiBlue --borderColor ansiGreen --backgroundColor ansiBlack --aspectRatio 2',
+        '--customXAxisTicks 1 2 3 --customYAxisTicks 1 2 3 --mode bar --barLayout overlap',
+        '--valueLabels true --xAxis {} --yAxis {} --plotOutput stdout',
+      ],
+      ['--inputFile <file> --xCol x --yCol y --header --refreshMs 0 --lineFormatter ()=>[]'],
+      // kebab-case names.
+      [
+        `--input ${input} --x-label x --y-label y --y-range 0 5 --axis-center 1 1`,
+        '--show-tick-label --hide-x-axis --hide-y-axis --hide-x-axis-ticks --hide-y-axis-ticks',
+        '--fill-area --debug-mode false --title-color ansiBlue --border-color ansiGreen',
+        '--background-color ansiBlack --aspect-ratio 2 --custom-x-axis-ticks 1 2 3',
+        '--custom-y-axis-ticks 1 2 3 --mode bar --bar-layout overlap --value-labels true',
+        '--x-axis {} --y-axis {} --plot-output stdout',
+      ],
+      [
+        '--input-file <file> --format csv --delimiter , --x-col x --y-col y --header',
+        '--refresh-ms 0 --line-formatter ()=>[]',
+      ],
+      // Negated booleans.
+      [
+        `--input ${input} --no-fill-area --no-hide-x-axis --no-hideYAxis --no-show-tick-label`,
+        '--no-debug-mode --no-header --no-stream --no-rate --no-passthrough --no-verbose',
+      ],
+      // --name=value syntax.
+      [`--input=${input} --height=6 --width=20 --title=Title --mode=line --x-label=x`],
+      // Values that start with a dash, repeated options, and arguments after --.
+      [`--input ${input} --yRange -5 5 --axis-center -1 -.5 --title=-Title --xLabel -5`],
+      [`--input ${input} --color ansiRed --color ansiBlue --fillArea --fill-area`],
+      [`--input ${input} -- --heigth 10 -z --no-fil-area`],
+      // Remaining options.
+      [
+        `--method plot --input ${input} --overflow clip --renderer ascii --interpolation step`,
+        '--coloring {"type":"gradient","by":"y","colors":["ansiBlue","ansiRed"]}',
+        '--thresholds {"y":2} --points {"x":1,"y":2} --formatter (v)=>v --symbols {}',
+        '--legend {"position":"bottom","series":["A"]} --series 1 --window 60 --verbose',
+      ],
+    ];
+
+    for (const parts of staticCases) {
+      const commandLine = parts.join(' ');
+      const output = await runCli(toArgs(commandLine));
+
+      expect({ commandLine, code: output.code, stderr: output.stderr }).toEqual({
+        commandLine,
+        code: 0,
+        stderr: '',
+      });
+    }
+
+    const stream = await runCli(
+      toArgs(
+        '--stream --window 5 --refresh-ms 0 --series 1 --rate --passthrough --plot-output stderr',
+      ),
+      { stdin: '1\n2\n3\n' },
+    );
+    expect(stream.code).toBe(0);
+    expect(stream.stdout).toBe('1\n2\n3\n');
+    expect(stream.stderr).not.toContain('Warning');
+  });
+
+  it('does not warn about a loose spelling that yargs resolves to a declared option', async () => {
+    const input = '[[1,1],[2,2],[3,3]]';
+    const expected = await runCli(['--input', input, '--hide-x-axis']);
+    const output = await runCli(['--input', input, '--hide-X-axis']);
+
+    expect(output.code).toBe(0);
+    expect(output.stdout).toBe(expected.stdout);
+    expect(output.stderr).toBe('');
+  });
+
   it('prints concise parse errors by default and stack details with --verbose', async () => {
     const concise = await runCli([
       '--input',
